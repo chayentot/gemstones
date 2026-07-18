@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% block title %}Home · Gemstone Club{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div>
+    <span class="eyebrow">MY COLLECTION</span>
+    <h1>Hello, {{ g.user['name'] }}</h1>
+    <p>Your timer pauses after becoming redeemable and restarts only when you redeem.</p>
+  </div>
+  <a class="primary button-link" href="{{ url_for('membership') }}">Browse gemstones</a>
+</div>
+
+{% if memberships %}
+<div class="grid cards">
+  {% for item in memberships %}
+  <article class="card gemstone-card">
+    <div class="gem-icon">◆</div>
+    <div class="status-pill {{ item.status }}">{{ item.status|capitalize }}</div>
+    <h2>{{ item.gemstone_name }}</h2>
+    <dl>
+      <div><dt>Points per claim</dt><dd>{{ item.points_per_claim }}</dd></div>
+      <div><dt>Claims completed</dt><dd>{{ item.claims_completed }} / {{ item.max_claims }}</dd></div>
+      <div><dt>Claims remaining</dt><dd>{{ item.remaining_claims }}</dd></div>
+      <div><dt>Purchased</dt><dd>{{ item.purchased_at|datetime_local }}</dd></div>
+    </dl>
+
+    {% if item.status == 'completed' %}
+      <div class="complete-box">All rewards claimed</div>
+    {% elif item.ready %}
+      <form method="post" action="{{ url_for('redeem', membership_id=item.id) }}">
+        <button class="primary full" type="submit">Redeem {{ item.points_per_claim }} points</button>
+      </form>
+    {% else %}
+      <div class="countdown-box">
+        <small>Next redemption</small>
+        <strong data-next-redeem="{{ item.next_redeem_at }}">Calculating…</strong>
+      </div>
+      <button class="disabled full" disabled>Not ready yet</button>
+    {% endif %}
+  </article>
+  {% endfor %}
+</div>
+{% else %}
+<section class="empty-state">
+  <div class="large-gem">💎</div>
+  <h2>You have no gemstones yet</h2>
+  <p>Cash in to your wallet, then purchase your first membership.</p>
+  <a class="primary button-link" href="{{ url_for('membership') }}">View memberships</a>
+</section>
+{% endif %}
+{% endblock %}

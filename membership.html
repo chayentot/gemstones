@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% block title %}Memberships · Gemstone Club{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div>
+    <span class="eyebrow">MEMBERSHIPS</span>
+    <h1>Choose your gemstone</h1>
+    <p>Each purchase starts its first 24-hour earning cycle immediately.</p>
+  </div>
+  <div class="balance-chip">Wallet: {{ g.user['wallet_cents']|money }}</div>
+</div>
+
+<div class="grid membership-grid">
+  {% for stone in gemstones %}
+  <article class="card stone-option">
+    <div class="gem-icon gem-{{ loop.index }}">◆</div>
+    <h2>{{ stone.name }}</h2>
+    <p>{{ stone.description }}</p>
+    <div class="price">{{ stone.price_cents|money }}</div>
+    <dl>
+      <div><dt>Points per redemption</dt><dd>{{ stone.points_per_claim }}</dd></div>
+      <div><dt>Maximum earning days</dt><dd>{{ stone.max_claims }}</dd></div>
+      <div><dt>Maximum total points</dt><dd>{{ stone.points_per_claim * stone.max_claims }}</dd></div>
+    </dl>
+    <form method="post" action="{{ url_for('buy', gemstone_id=stone.id) }}" onsubmit="return confirm('Buy {{ stone.name }} for {{ stone.price_cents|money }}?')">
+      <button class="primary full" type="submit" {% if g.user['wallet_cents'] < stone.price_cents %}disabled{% endif %}>
+        {% if g.user['wallet_cents'] < stone.price_cents %}Insufficient balance{% else %}Buy {{ stone.name }}{% endif %}
+      </button>
+    </form>
+  </article>
+  {% endfor %}
+</div>
+{% endblock %}

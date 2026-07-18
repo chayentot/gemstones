@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block title %}Login · Gemstone Club{% endblock %}
+{% block content %}
+<section class="auth-card">
+  <h1>Welcome back</h1>
+  <p>Log in to manage your gemstones, points, and wallet.</p>
+  <form method="post" class="stack-form">
+    <label>Email<input type="email" name="email" required autocomplete="email"></label>
+    <label>Password<input type="password" name="password" required autocomplete="current-password"></label>
+    <button class="primary" type="submit">Log in</button>
+  </form>
+  <p class="muted">No account? <a href="{{ url_for('register') }}">Register here</a>.</p>
+</section>
+{% endblock %}
